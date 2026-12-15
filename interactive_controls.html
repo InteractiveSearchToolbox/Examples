@@ -55,7 +55,7 @@
             display: none;
         }
 
-        #controlInstructions{
+        #controlInstructions {
             font-size: x-small;
         }
     </style>
@@ -120,183 +120,182 @@
         </div>
 
     </div>
-    <script type="module">
+    <script>
         // EXAMPLES OF ALL AVAILABLE INTERACTIVE CONTROLS
 
         const IST = new InteractiveSearchToolbox({
             threeAddons: [["Sky", 'three/addons/objects/Sky.js']]
         })
-        await IST.init()
 
-        IST.turnOnLoadingScreen("Loading, please wait...");
-
-
-
-        const showDebugGridToggle = document.getElementById('debugGridToggle');
-        const controlList = document.getElementById('controlList');
-        const dragToRotateSettings = document.getElementById('dragToRotateSettings')
-        const maskControlSettings = document.getElementById('maskControlSettings')
-        const controlSettings = document.getElementById('controlSettings')
-        const controlInstructions = document.getElementById('controlInstructions')
-
-        const maskColourRow = document.getElementById('maskColourRow')
-        const maskOpacityRow = document.getElementById('maskOpacityRow')
-
-        const blurRow = document.getElementById('blurRow')
-        const blurPassesRow = document.getElementById('blurPassesRow')
-
-        const dragToRotateSensitivity = document.getElementById('dragToRotateSensitivity')
-        const maskColour = document.getElementById('maskColour')
-        const maskOpacity = document.getElementById('maskOpacity')
-        const maskRadius = document.getElementById('maskRadius')
-        const maskFeather = document.getElementById('maskFeather')
-        const blurIntensity = document.getElementById('blurIntensity')
-        const blurPasses = document.getElementById('blurPasses')
-
-
-        dragToRotateSensitivity.addEventListener('input', (event) => { IST.setOverallDragToRotateSensitivity(event.target.value) })
-        maskColour.addEventListener('input', (event) => { IST.setMaskColour(event.target.value) })
-        maskOpacity.addEventListener('input', (event) => { IST.setMaskColour(maskColour.value, event.target.value) })
-        maskRadius.addEventListener('input', (event) => { IST.setMaskRadius(event.target.value, maskFeather.value) })
-        maskFeather.addEventListener('input', (event) => { IST.setMaskRadius(maskRadius.value, event.target.value) })
-        blurIntensity.addEventListener('input', (event) => { IST.setBlurIntensity(event.target.value) })
-        blurPasses.addEventListener('input', (event) => {
-            IST.enableMaskControls({ maskType: 'blur', numberOfBlurPasses: event.target.value })
-            IST.setMaskRadius(maskRadius.value, maskFeather.value)
-            IST.setBlurIntensity(blurIntensity.value)
-        })
+        IST.init().then(function () {
+            IST.turnOnLoadingScreen("Loading, please wait...");
 
 
 
-        controlList.addEventListener('input', function (event) {
-            const value = event.target.value;
+            const showDebugGridToggle = document.getElementById('debugGridToggle');
+            const controlList = document.getElementById('controlList');
+            const dragToRotateSettings = document.getElementById('dragToRotateSettings')
+            const maskControlSettings = document.getElementById('maskControlSettings')
+            const controlSettings = document.getElementById('controlSettings')
+            const controlInstructions = document.getElementById('controlInstructions')
 
-            controlSettings.style.display = 'none';
-            dragToRotateSettings.style.display = 'none';
-            maskControlSettings.style.display = 'none';
+            const maskColourRow = document.getElementById('maskColourRow')
+            const maskOpacityRow = document.getElementById('maskOpacityRow')
 
-            maskColourRow.style.display = 'none';
-            maskOpacityRow.style.display = 'none';
-            blurRow.style.display = 'none';
-            blurPassesRow.style.display = 'none';
+            const blurRow = document.getElementById('blurRow')
+            const blurPassesRow = document.getElementById('blurPassesRow')
 
-            switch (value) {
-                case "dragToRotate":
-                    IST.enableDragToRotateControls();
-                    IST.setOverallDragToRotateSensitivity(dragToRotateSensitivity.value)
-                    controlSettings.style.display = 'block';
-                    dragToRotateSettings.style.display = 'block';
-                    controlInstructions.innerText = "Use the cursor rotate objects in the scene by clicking and dragging on them. Objects will rotate in place. The speed at which these rotate can be varied by changing the cursor sensitivity."
-                    break;
-                case "drag":
-                    IST.enableDragControls();
-                    controlInstructions.innerText = "Use the cursor to drag and drop objects around the scene. Click and hold on objects using your left mouse/cursor button."
-                    break;
-                case "firstPerson":
-                    IST.enableFirstPersonControls();
-                    controlInstructions.innerText = "In first person controls, the camera can be rotated in place to 'look around' the scene. Left click and drag anywhere in the scene to look around."
-                    break;
-                case "maskOpaque":
-                    IST.enableMaskControls({ maskType: 'opaque', colour: maskColour.value, opacity: maskOpacity.value })
-                    IST.setMaskRadius(maskRadius.value, maskFeather.value)
-                    controlSettings.style.display = 'block';
-                    maskControlSettings.style.display = 'block';
-                    maskColourRow.style.display = 'flex';
-                    maskOpacityRow.style.display = 'flex';
-                    controlInstructions.innerText = "Set an opaque or transparent mask over the entire screen with a cut out around the cursor position. Change the feather to make the edges of cut out softer - note, negative feather values will invert the mask."
-                    break;
-                case "maskBlur":
-                    IST.enableMaskControls({ maskType: 'blur', numberOfBlurPasses: blurPasses.value }) // Opaque mask
-                    IST.setMaskRadius(maskRadius.value, maskFeather.value)
-                    IST.setBlurIntensity(blurIntensity.value)
-                    controlSettings.style.display = 'block';
-                    maskControlSettings.style.display = 'block';
-                    blurRow.style.display = 'flex';
-                    blurPassesRow.style.display = 'flex';
+            const dragToRotateSensitivity = document.getElementById('dragToRotateSensitivity')
+            const maskColour = document.getElementById('maskColour')
+            const maskOpacity = document.getElementById('maskOpacity')
+            const maskRadius = document.getElementById('maskRadius')
+            const maskFeather = document.getElementById('maskFeather')
+            const blurIntensity = document.getElementById('blurIntensity')
+            const blurPasses = document.getElementById('blurPasses')
 
-                    controlInstructions.innerText = "Set a mask that blurs the entire screen with a cut out around the cursor position. Change the feather to make the edges of cut out softer - note, negative feather values will invert the mask. Increasing the number of blur passes comes with performance costs."
-                    break;
-                default:
-                    // Orbit
-                    IST.enableOrbitControls();
-                    controlInstructions.innerHTML = "Orbit controls allows the camera to orbit around a point within the scene. Use the cursor to click and drag to rotate and pan, and the scroll wheel to zoom in and out. Orbit controls is a wrapper of the <a href = 'https://threejs.org/docs/#OrbitControls' target = blank >three.js orbit controls class</a>, as such, any settings that need to be changed (e.g., camera target) must be done so through the <i><b>IST.orbitControls</b></i> variable."
-                    break;
-            }
-        })
+
+            dragToRotateSensitivity.addEventListener('input', (event) => { IST.setOverallDragToRotateSensitivity(event.target.value) })
+            maskColour.addEventListener('input', (event) => { IST.setMaskColour(event.target.value) })
+            maskOpacity.addEventListener('input', (event) => { IST.setMaskColour(maskColour.value, event.target.value) })
+            maskRadius.addEventListener('input', (event) => { IST.setMaskRadius(event.target.value, maskFeather.value) })
+            maskFeather.addEventListener('input', (event) => { IST.setMaskRadius(maskRadius.value, event.target.value) })
+            blurIntensity.addEventListener('input', (event) => { IST.setBlurIntensity(event.target.value) })
+            blurPasses.addEventListener('input', (event) => {
+                IST.enableMaskControls({ maskType: 'blur', numberOfBlurPasses: event.target.value })
+                IST.setMaskRadius(maskRadius.value, maskFeather.value)
+                IST.setBlurIntensity(blurIntensity.value)
+            })
 
 
 
+            controlList.addEventListener('input', function (event) {
+                const value = event.target.value;
 
-        const modelsToLoad = ['Models/L.glb', 'Models/T.glb', 'Models/TARGET_CUBE.glb', 'Models/Brick.glb', 'Models/HelloWorld.glb']
+                controlSettings.style.display = 'none';
+                dragToRotateSettings.style.display = 'none';
+                maskControlSettings.style.display = 'none';
 
-        IST.preLoadModels(modelsToLoad)
-        IST.preloadHDRI(['Textures/InteractiveControls/puresky.hdr'], true) // Setting the second arguement to true automatically applies the HDRI to our scene.
+                maskColourRow.style.display = 'none';
+                maskOpacityRow.style.display = 'none';
+                blurRow.style.display = 'none';
+                blurPassesRow.style.display = 'none';
 
-        IST.onPreloadFinished(function () {
-            IST.scene.background = IST.findLoadedTexture('puresky', IST.loadedEnvs)
+                switch (value) {
+                    case "dragToRotate":
+                        IST.enableDragToRotateControls();
+                        IST.setOverallDragToRotateSensitivity(dragToRotateSensitivity.value)
+                        controlSettings.style.display = 'block';
+                        dragToRotateSettings.style.display = 'block';
+                        controlInstructions.innerText = "Use the cursor rotate objects in the scene by clicking and dragging on them. Objects will rotate in place. The speed at which these rotate can be varied by changing the cursor sensitivity."
+                        break;
+                    case "drag":
+                        IST.enableDragControls();
+                        controlInstructions.innerText = "Use the cursor to drag and drop objects around the scene. Click and hold on objects using your left mouse/cursor button."
+                        break;
+                    case "firstPerson":
+                        IST.enableFirstPersonControls();
+                        controlInstructions.innerText = "In first person controls, the camera can be rotated in place to 'look around' the scene. Left click and drag anywhere in the scene to look around."
+                        break;
+                    case "maskOpaque":
+                        IST.enableMaskControls({ maskType: 'opaque', colour: maskColour.value, opacity: maskOpacity.value })
+                        IST.setMaskRadius(maskRadius.value, maskFeather.value)
+                        controlSettings.style.display = 'block';
+                        maskControlSettings.style.display = 'block';
+                        maskColourRow.style.display = 'flex';
+                        maskOpacityRow.style.display = 'flex';
+                        controlInstructions.innerText = "Set an opaque or transparent mask over the entire screen with a cut out around the cursor position. Change the feather to make the edges of cut out softer - note, negative feather values will invert the mask."
+                        break;
+                    case "maskBlur":
+                        IST.enableMaskControls({ maskType: 'blur', numberOfBlurPasses: blurPasses.value }) // Opaque mask
+                        IST.setMaskRadius(maskRadius.value, maskFeather.value)
+                        IST.setBlurIntensity(blurIntensity.value)
+                        controlSettings.style.display = 'block';
+                        maskControlSettings.style.display = 'block';
+                        blurRow.style.display = 'flex';
+                        blurPassesRow.style.display = 'flex';
 
-            function setupTrial() {
-                IST.camera.position.z = 50;
+                        controlInstructions.innerText = "Set a mask that blurs the entire screen with a cut out around the cursor position. Change the feather to make the edges of cut out softer - note, negative feather values will invert the mask. Increasing the number of blur passes comes with performance costs."
+                        break;
+                    default:
+                        // Orbit
+                        IST.enableOrbitControls();
+                        controlInstructions.innerHTML = "Orbit controls allows the camera to orbit around a point within the scene. Use the cursor to click and drag to rotate and pan, and the scroll wheel to zoom in and out. Orbit controls is a wrapper of the <a href = 'https://threejs.org/docs/#OrbitControls' target = blank >three.js orbit controls class</a>, as such, any settings that need to be changed (e.g., camera target) must be done so through the <i><b>IST.orbitControls</b></i> variable."
+                        break;
+                }
+            })
 
-                const cubeStimuli = []
-                for (let i = 0; i < 250; i++) {
-                    const cubeGeometry = new THREE.BoxGeometry(1, 1, 1);
-                    const cubeMaterial = new THREE.MeshStandardMaterial({ color: Math.random() * 0xffffff });
-                    const cube = new THREE.Mesh(cubeGeometry, cubeMaterial);
-                    cubeStimuli.push(cube)
-                    //IST.addStimulusToScene(cube)
+
+
+
+            const modelsToLoad = ['Models/L.glb', 'Models/T.glb', 'Models/TARGET_CUBE.glb', 'Models/Brick.glb', 'Models/HelloWorld.glb']
+
+            IST.preLoadModels(modelsToLoad)
+            IST.preloadHDRI(['Textures/InteractiveControls/puresky.hdr'], true) // Setting the second arguement to true automatically applies the HDRI to our scene.
+
+            IST.onPreloadFinished(function () {
+                IST.scene.background = IST.findLoadedTexture('puresky', IST.loadedEnvs)
+
+                function setupTrial() {
+                    IST.camera.position.z = 50;
+
+                    const cubeStimuli = []
+                    for (let i = 0; i < 250; i++) {
+                        const cubeGeometry = new THREE.BoxGeometry(1, 1, 1);
+                        const cubeMaterial = new THREE.MeshStandardMaterial({ color: Math.random() * 0xffffff });
+                        const cube = new THREE.Mesh(cubeGeometry, cubeMaterial);
+                        cubeStimuli.push(cube)
+                        //IST.addStimulusToScene(cube)
+                    }
+
+
+                    IST.placeRandomly3D({
+                        objectsToPlace: cubeStimuli,
+                        randomRotation: true,
+                        spread: 15,
+                        ignoreCollisions: true // If set to true they can overlap and clip
+                    });
+
                 }
 
-
-                IST.placeRandomly3D({
-                    objectsToPlace: cubeStimuli,
-                    randomRotation: true,
-                    spread: 15,
-                    ignoreCollisions: true // If set to true they can overlap and clip
-                });
-
-            }
-
-            // Instruction trial is where we would provide instructions on how to complete the experiment.
-            const INSTRUCTION_TRIAL = {
-                type: jsPsychHtmlButtonResponse,
-                on_start() {
-                },
-                stimulus: `
+                // Instruction trial is where we would provide instructions on how to complete the experiment.
+                const INSTRUCTION_TRIAL = {
+                    type: jsPsychHtmlButtonResponse,
+                    on_start() {
+                    },
+                    stimulus: `
                 <h3>Welcome!</h3>
                 In this example you can test out the different interactive controls that are built into the Interactive Search Toolbox!
                 <br> 
                 When you are ready to start, press the button below.
                 `,
-                on_finish(data) {
-                },
-                choices: ['Continue']
+                    on_finish(data) {
+                    },
+                    choices: ['Continue']
+                }
+
+                const SEARCH_TRIAL = {
+                    type: jsPsychHtmlKeyboardResponse,
+                    on_start() {
+                        setupTrial(); // Gets all the stimuli adds them to the scene and enables choice of controls
+                        IST.startTrial(); // We call this to start the trial - This is extremely important.
+                        showDebugGridToggle.style.visibility = 'visible';
+                    },
+                    stimulus: '', // We tell jspsych not to show anything for the trial, we handle that with the IST instead. 
+                    on_finish() {
+                        IST.endTrial(); // Call this at the end of every trial - This is extremely important. 
+                    },
+                    choices: ['NO KEYS']
+                }
+
+
+                IST.turnOffLoadingScreen();
+
+                jsPsych.run([INSTRUCTION_TRIAL, SEARCH_TRIAL]) // Run experiment
             }
-
-            const SEARCH_TRIAL = {
-                type: jsPsychHtmlKeyboardResponse,
-                on_start() {
-                    setupTrial(); // Gets all the stimuli adds them to the scene and enables choice of controls
-                    IST.startTrial(); // We call this to start the trial - This is extremely important.
-                    showDebugGridToggle.style.visibility = 'visible';
-                },
-                stimulus: '', // We tell jspsych not to show anything for the trial, we handle that with the IST instead. 
-                on_finish() {
-                    IST.endTrial(); // Call this at the end of every trial - This is extremely important. 
-                },
-                choices: ['NO KEYS']
-            }
+            );
 
 
-            IST.turnOffLoadingScreen();
-
-            jsPsych.run([INSTRUCTION_TRIAL, SEARCH_TRIAL]) // Run experiment
-        }
-        );
-
-
-
-
+        })
     </script>
 </body>
 

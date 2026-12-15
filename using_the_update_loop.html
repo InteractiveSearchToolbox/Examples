@@ -149,124 +149,125 @@
         <div class="body" id="console-output"></div>
     </div>
 
-    <script type="module">
+    <script>
         // EXAMPLE OF USING THE UPDATE CALLBACK
 
         const IST = new InteractiveSearchToolbox()
-        await IST.init()
+        IST.init().then(function () {
+            const terminalBox = document.getElementById("terminalBox")
+            const consoleOutput = document.getElementById('console-output');
+            let lastMessage = null;
+            let frameNumber = 0;
 
-        const terminalBox = document.getElementById("terminalBox")
-        const consoleOutput = document.getElementById('console-output');
-        let lastMessage = null;
-        let frameNumber = 0;
-
-        let fpsCount = 0;
-        let currentFPS = 0;
-        let startTime = 0;
-
-
-        let inSearchTrial = false // Used as a flag to only use the update callback during the search trial!
-
-        IST.turnOnLoadingScreen("Loading, please wait...");
-        const modelsToLoad = ['Models/L.glb', 'Models/T.glb', 'Models/TARGET_CUBE.glb', 'Models/Brick.glb', 'Models/HelloWorld.glb']
-
-        IST.preLoadModels(modelsToLoad)
-
-        IST.preloadHDRI(['Textures/smallStudio.hdr'], true) // Setting the second arguement to true automatically applies the HDRI to our scene.
-
-        IST.onPreloadFinished(function () {
-            //IST.showDebugStats() // Check the top left of the screen - this tells you your framerate and thus how often update is called
-
-            function setupTrial() {
-                let cubeObject = IST.findLoadedObject('TARGET_CUBE')
-                cubeObject.scale.set(0.5, 0.5, 0.5)
-                cubeObject.position.set(-3.5, 3, 0)
-                IST.addStimulusToScene(cubeObject);
-
-                let L_Object = IST.findLoadedObject('L')
-                L_Object.scale.set(0.15, 0.15, 0.15)
-                L_Object.position.set(3.5, 2, 0)
-                IST.addStimulusToScene(L_Object);
-
-                let T_Object = IST.findLoadedObject('T')
-                T_Object.scale.set(0.15, 0.15, 0.15)
-                T_Object.position.set(-3.5, -2, 0)
-                IST.addStimulusToScene(T_Object);
-
-                let brickObject = IST.findLoadedObject('Brick')
-                brickObject.scale.set(0.25, 0.25, 0.25)
-                brickObject.position.set(3.5, -2, 0)
-                IST.addStimulusToScene(brickObject);
-
-                IST.camera.position.z = 50;
-                IST.camera.lookAt(0, 0, 0)
-                IST.enableDragToRotateControls();
-
-                inSearchTrial = true;
-
-            }
+            let fpsCount = 0;
+            let currentFPS = 0;
+            let startTime = 0;
 
 
+            let inSearchTrial = false // Used as a flag to only use the update callback during the search trial!
 
-            // Using the update callback allows code to be run with every redraw of the screen.
-            // This is tied to the refresh rate of the screen - e.g., 60Hz
-            IST.update(function () {
+            IST.turnOnLoadingScreen("Loading, please wait...");
+            const modelsToLoad = ['Models/L.glb', 'Models/T.glb', 'Models/TARGET_CUBE.glb', 'Models/Brick.glb', 'Models/HelloWorld.glb']
 
-                // Currently raycast object (e.g., what the cursor is hovering over)
-                if (IST.currentRaycastObject != null) {
-                    const text = "Frame Number: " + frameNumber + "\nFPS: " + currentFPS + "\nRaycast Object: " + IST.currentRaycastObject.name
-                    consoleOutput.textContent = text
-                } else {
-                    const text = "Frame Number: " + frameNumber + "\nFPS: " + currentFPS + "\nNot hovering over anything important!"
-                    consoleOutput.textContent = text
+            IST.preLoadModels(modelsToLoad)
+
+            IST.preloadHDRI(['Textures/smallStudio.hdr'], true) // Setting the second arguement to true automatically applies the HDRI to our scene.
+
+            IST.onPreloadFinished(function () {
+                //IST.showDebugStats() // Check the top left of the screen - this tells you your framerate and thus how often update is called
+
+                function setupTrial() {
+                    let cubeObject = IST.findLoadedObject('TARGET_CUBE')
+                    cubeObject.scale.set(0.5, 0.5, 0.5)
+                    cubeObject.position.set(-3.5, 3, 0)
+                    IST.addStimulusToScene(cubeObject);
+
+                    let L_Object = IST.findLoadedObject('L')
+                    L_Object.scale.set(0.15, 0.15, 0.15)
+                    L_Object.position.set(3.5, 2, 0)
+                    IST.addStimulusToScene(L_Object);
+
+                    let T_Object = IST.findLoadedObject('T')
+                    T_Object.scale.set(0.15, 0.15, 0.15)
+                    T_Object.position.set(-3.5, -2, 0)
+                    IST.addStimulusToScene(T_Object);
+
+                    let brickObject = IST.findLoadedObject('Brick')
+                    brickObject.scale.set(0.25, 0.25, 0.25)
+                    brickObject.position.set(3.5, -2, 0)
+                    IST.addStimulusToScene(brickObject);
+
+                    IST.camera.position.z = 50;
+                    IST.camera.lookAt(0, 0, 0)
+                    IST.enableDragToRotateControls();
+
+                    inSearchTrial = true;
+
                 }
 
-                if (performance.now() - startTime > 1000) {
-                    currentFPS = ((fpsCount / 1000) * 1000).toFixed(0);
-                    fpsCount = 0;
-                    startTime = performance.now();
-                }
 
-                fpsCount++;
-                frameNumber++;
-            });
 
-            // Instruction trial is where we would provide instructions on how to complete the experiment.
-            const INSTRUCTION_TRIAL = {
-                type: jsPsychHtmlButtonResponse,
-                on_start() {
-                },
-                stimulus: `
+                // Using the update callback allows code to be run with every redraw of the screen.
+                // This is tied to the refresh rate of the screen - e.g., 60Hz
+                IST.update(function () {
+
+                    // Currently raycast object (e.g., what the cursor is hovering over)
+                    if (IST.currentRaycastObject != null) {
+                        const text = "Frame Number: " + frameNumber + "\nFPS: " + currentFPS + "\nRaycast Object: " + IST.currentRaycastObject.name
+                        consoleOutput.textContent = text
+                    } else {
+                        const text = "Frame Number: " + frameNumber + "\nFPS: " + currentFPS + "\nNot hovering over anything important!"
+                        consoleOutput.textContent = text
+                    }
+
+                    if (performance.now() - startTime > 1000) {
+                        currentFPS = ((fpsCount / 1000) * 1000).toFixed(0);
+                        fpsCount = 0;
+                        startTime = performance.now();
+                    }
+
+                    fpsCount++;
+                    frameNumber++;
+                });
+
+                // Instruction trial is where we would provide instructions on how to complete the experiment.
+                const INSTRUCTION_TRIAL = {
+                    type: jsPsychHtmlButtonResponse,
+                    on_start() {
+                    },
+                    stimulus: `
                 <h3>Welcome!</h3>
                 When you are ready to start, press the button below!
                 `,
-                on_finish(data) {
-                },
-                choices: ['Start Experiment']
-            }
+                    on_finish(data) {
+                    },
+                    choices: ['Start Experiment']
+                }
 
-            const SEARCH_TRIAL = {
-                type: jsPsychHtmlKeyboardResponse,
-                on_start() {
-                    setupTrial(); // Gets all the stimuli adds them and places them in the scene using the helper function
-                    terminalBox.style.display = 'initial'
-                    IST.startTrial(); // We call this to start the trial - This is extremely important.
-                    startTime = performance.now()
-                },
-                stimulus: '', // We tell jspsych not to show anything for the trial, we handle that with the IST instead. 
-                on_finish() {
-                    inSearchTrial = false
-                    IST.endTrial(); // Call this at the end of every trial - This is extremely important. 
-                },
-                choices: ['z', 'm']
-            }
+                const SEARCH_TRIAL = {
+                    type: jsPsychHtmlKeyboardResponse,
+                    on_start() {
+                        setupTrial(); // Gets all the stimuli adds them and places them in the scene using the helper function
+                        terminalBox.style.display = 'initial'
+                        IST.startTrial(); // We call this to start the trial - This is extremely important.
+                        startTime = performance.now()
+                    },
+                    stimulus: '', // We tell jspsych not to show anything for the trial, we handle that with the IST instead. 
+                    on_finish() {
+                        inSearchTrial = false
+                        IST.endTrial(); // Call this at the end of every trial - This is extremely important. 
+                    },
+                    choices: ['z', 'm']
+                }
 
 
-            IST.turnOffLoadingScreen();
+                IST.turnOffLoadingScreen();
 
-            jsPsych.run([INSTRUCTION_TRIAL, SEARCH_TRIAL]) // Run experiment
+                jsPsych.run([INSTRUCTION_TRIAL, SEARCH_TRIAL]) // Run experiment
+            })
+
+
         })
-
     </script>
 
 </body>

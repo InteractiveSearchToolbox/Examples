@@ -7,59 +7,62 @@
     <link type="text/css" rel="stylesheet" href="styles.css">
     <script src="https://cdn.jsdelivr.net/gh/InteractiveSearchToolbox/IST@main/build/IST.min.js"></script>
     <style>
-        body{
+        body {
             background-color: #c7c7c7;
         }
     </style>
 </head>
 
 <body>
-    <script type="module">
+    <script>
         // UPLOADING AND DISPLAYING YOUR FIRST OBJECT 
 
         // New instance of the toolbox.
         const IST = new InteractiveSearchToolbox({ enableAmbientLighting: true })
-        await IST.init()
-        
-        // Preload all models here.
-        IST.preLoadModels(['Models/HelloWorld.glb'])
+        IST.init().then(function () {
+            // Preload all models here.
+            IST.preLoadModels(['Models/HelloWorld.glb'])
 
-        // Wrap remaining code in the onPreloadFinished callback.
-        IST.onPreloadFinished(function () {
+            // Wrap remaining code in the onPreloadFinished callback.
+            IST.onPreloadFinished(function () {
 
-            // Instruction trial is where we would provide instructions on how to complete the experiment.
-            const INSTRUCTION_TRIAL = {
-                type: jsPsychHtmlButtonResponse,
-                on_start() {
-                },
-                stimulus: `
+                // Instruction trial is where we would provide instructions on how to complete the experiment.
+                const INSTRUCTION_TRIAL = {
+                    type: jsPsychHtmlButtonResponse,
+                    on_start() {
+                    },
+                    stimulus: `
                 <h3>Welcome!</h3>
                 When you are ready to start, press the button below!
                 `,
-                on_finish(data) {
-                },
-                choices: ['Start Experiment']
+                    on_finish(data) {
+                    },
+                    choices: ['Start Experiment']
+                }
+
+                const SEARCH_TRIAL = {
+                    type: jsPsychHtmlKeyboardResponse,
+                    on_start() {
+                        let object = IST.findLoadedObject('HelloWorld')
+                        IST.addStimulusToScene(object);
+
+                        IST.camera.position.z = 50;
+                        IST.startTrial(); // We call this to start the trial - This is extremely important.
+                    },
+                    stimulus: '', // We tell jspsych not to show anything for the trial, we handle that with the IST instead. 
+                    on_finish() {
+                        IST.endTrial(); // Call this at the end of every trial - This is extremely important. 
+                    },
+                    choices: ['z', 'm']
+                }
+
+                jsPsych.run([INSTRUCTION_TRIAL, SEARCH_TRIAL])
             }
+            );
 
-            const SEARCH_TRIAL = {
-                type: jsPsychHtmlKeyboardResponse,
-                on_start() {
-                    let object = IST.findLoadedObject('HelloWorld')
-                    IST.addStimulusToScene(object);
+        })
 
-                    IST.camera.position.z = 50;
-                    IST.startTrial(); // We call this to start the trial - This is extremely important.
-                },
-                stimulus: '', // We tell jspsych not to show anything for the trial, we handle that with the IST instead. 
-                on_finish() {
-                    IST.endTrial(); // Call this at the end of every trial - This is extremely important. 
-                },
-                choices: ['z', 'm']
-            }
 
-            jsPsych.run([INSTRUCTION_TRIAL,SEARCH_TRIAL])
-        }
-        );
     </script>
 </body>
 
